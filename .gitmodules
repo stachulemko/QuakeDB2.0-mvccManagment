@@ -1,0 +1,6 @@
+[submodule "external/memory-mgmt"]
+	path = external/memory-mgmt
+	url = https://github.com/stachulemko/QuakeDB2.0---data-base-memory-managment-1.0
+[submodule "external/bufforing-stm"]
+	path = external/bufforing-stm
+	url = git@github.com:stachulemko/QuakeDB2.0-bufforing-system.git
