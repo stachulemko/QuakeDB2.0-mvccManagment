@@ -4,3 +4,6 @@
 [submodule "external/bufforing-stm"]
 	path = external/bufforing-stm
 	url = git@github.com:stachulemko/QuakeDB2.0-bufforing-system.git
+[submodule "external/roleModel"]
+	path = external/roleModel
+	url = https://github.com/stachulemko/QuakeDB2.0-roleModel.git
