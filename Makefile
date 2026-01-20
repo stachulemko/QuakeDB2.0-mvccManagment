@@ -5,6 +5,7 @@ CC = gcc
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -g
 CFLAGS = -std=c11 -Wall -Wextra -O2 -g
 
+
 # Project directories
 SRC_DIR = src
 BUILD_DIR = build
@@ -15,15 +16,16 @@ TEST_DIR = test
 # Include directories
 INCLUDES = -I$(SRC_DIR) -I$(EXTERNAL_DIR) \
            -I$(EXTERNAL_DIR)/memory-mgmt/src \
-           -I$(EXTERNAL_DIR)/bufforing-stm/src
+           -I$(EXTERNAL_DIR)/bufforing-stm/src \
+           -I$(EXTERNAL_DIR)/roleModel/src
 
 # Find all source files
 CPP_SOURCES = $(shell find $(SRC_DIR) -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" 2>/dev/null)
 C_SOURCES = $(shell find $(SRC_DIR) -name "*.c" 2>/dev/null)
 
 # Find external sources (excluding tests and main.cpp files)
-EXTERNAL_CPP_SOURCES = $(shell find $(EXTERNAL_DIR) -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" 2>/dev/null | grep -v "/tests/" | grep -v "/main\.cpp$$")
-EXTERNAL_C_SOURCES = $(shell find $(EXTERNAL_DIR) -name "*.c" 2>/dev/null | grep -v "/tests/" | grep -v "/main\.c$$")
+EXTERNAL_CPP_SOURCES = $(shell find $(EXTERNAL_DIR) -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" 2>/dev/null | grep -v "/tests/" | grep -v "/test/" | grep -v "/main\.cpp$$")
+EXTERNAL_C_SOURCES = $(shell find $(EXTERNAL_DIR) -name "*.c" 2>/dev/null | grep -v "/tests/" | grep -v "/test/" | grep -v "/main\.c$$")
 
 # All sources combined
 ALL_CPP_SOURCES = $(CPP_SOURCES) $(EXTERNAL_CPP_SOURCES)
@@ -48,6 +50,7 @@ TEST_OBJECTS := $(TEST_OBJECTS:%.cc=$(BUILD_DIR)/%.o)
 TEST_OBJECTS := $(TEST_OBJECTS:%.cxx=$(BUILD_DIR)/%.o)
 TEST_OBJECTS := $(TEST_OBJECTS:%.c=$(BUILD_DIR)/%.o)
 TEST_TARGET = $(BIN_DIR)/test_quakedb
+TEST_LDFLAGS = -lgtest -lgtest_main -pthread
 
 # Default target
 .PHONY: all clean test install help directories
@@ -74,7 +77,7 @@ $(TARGET): $(ALL_OBJECTS)
 # Build test target
 $(TEST_TARGET): $(filter-out $(BUILD_DIR)/$(SRC_DIR)/main.o, $(ALL_OBJECTS)) $(TEST_OBJECTS)
 	@echo "Linking test executable $@..."
-	@$(CXX) $(filter-out $(BUILD_DIR)/$(SRC_DIR)/main.o, $(ALL_OBJECTS)) $(TEST_OBJECTS) -o $@ $(LDFLAGS)
+	@$(CXX) $(filter-out $(BUILD_DIR)/$(SRC_DIR)/main.o, $(ALL_OBJECTS)) $(TEST_OBJECTS) -o $@ $(LDFLAGS) $(TEST_LDFLAGS)
 	@echo "Test build complete: $@"
 
 # Compile C++ source files

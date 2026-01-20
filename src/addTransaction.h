@@ -6,57 +6,54 @@
 #include <vector>
 #include <unordered_map>
 #include <mutex>
-#include <thread>
+#include <pthread.h>
 #include <atomic>
 #include "../external/bufforing-stm/src/mvcc.h"
+#include "../external/memory-mgmt/src/typeManagerAllVarsTypes.h"
+#include <functional>
+#include <iostream>
+#include <chrono>
+#include "../external/roleModel/src/roleThreadManager.h"
+#include "../external/bufforing-stm/src/log.h"
+#include <algorithm>
 
-// Struktura transakcji dla jednego użytkownika/sesji
-struct UserTransaction {
-    int64_t transactionId;
-    std::thread::id sessionId;  // ID sesji/połączenia
-    int64_t userId;             // ID użytkownika
-    bool isActive;
-    std::vector<std::string> operations;
-    std::chrono::system_clock::time_point startTime;
-};
-
-// Thread-safe menedżer transakcji
+extern std::vector<int32_t> activeTransactions;
+extern std::string tablesPath;
+//right no
 class TransactionManager {
 private:
+    int32_t threadId=-1;
+    bool commit = false;
+    int64_t currentTransactionId = -1;
     static std::mutex transactionMutex;
-    static std::unordered_map<std::thread::id, UserTransaction> activeTransactions;
     static std::atomic<int64_t> globalTransactionCounter;
-
+    std::vector<std::function<void()>> tasks;
+    Session* sessionPtr = nullptr;
 public:
-    // Rozpoczyna transakcję dla aktualnej sesji/wątku
-    static int64_t beginTransaction(int64_t userId);
+    void beginTransaction(std::string username,std::string passwd,int32_t ttl);
+
+    void addUser(std::string newUsername, std::string newPasswd, std::string newEmail, bool useHashing, std::string sessionUsername, std::string sessionPasswd);
     
-    // Commituje transakcję dla aktualnej sesji
-    static bool commitTransaction();
-    
-    // Abortuje transakcję dla aktualnej sesji
-    static bool abortTransaction();
-    
-    // Pobiera ID transakcji dla aktualnej sesji
-    static int64_t getCurrentTransactionId();
-    
-    // Sprawdza czy sesja ma aktywną transakcję
-    static bool hasActiveTransaction();
-    
-    // Dodaje operację do aktualnej transakcji
-    static void addOperation(const std::string& operation);
-    
-    // Wyświetla wszystkie aktywne transakcje (dla admina)
-    static void showAllActiveTransactions();
-    
-    // Cleanup nieaktywnych transakcji
-    static void cleanupInactiveTransactions();
+    void addTupleToTasks( int32_t tableId, std::vector<allVars> data, std::vector<bool> bitmap, std::string sessionUsername, std::string sessionPasswd);
+
+    void addTableToTasks(std::string sessionUsername, std::string sessionPasswd,std::vector<int8_t> types,std::vector<int8_t> typesWithAllowNull,std::vector<std::string> columnNames,int32_t tableId){
+        tasks.push_back([this, sessionUsername, sessionPasswd, types, typesWithAllowNull, columnNames, tableId]() {
+            addTable(sessionUsername, sessionPasswd, types, typesWithAllowNull, columnNames, tableId);
+        });
+    }
+    void setCommit(){
+        tasks.push_back([this]() {
+            this->commit = true;
+        });
+    }
+    void executeTasks();
+    void waitToEndTransaction(){
+        if(sessionPtr){
+            sessionPtr->stop();
+        }
+    }
 };
 
-// Proste API dla użytkowników
-int64_t beginTransaction(int64_t userId = 0);
-bool commitTransaction();
-bool abortTransaction();
-int64_t getCurrentTransactionId();
 
+void setTablesPath(std::string path);
 #endif
