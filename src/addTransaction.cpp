@@ -2,7 +2,7 @@
 #include <sstream>
 #include <regex>
 
-
+int32_t freeSpaceSize=4096;
 std::mutex TransactionManager::transactionMutex;
 std::vector<int32_t> activeTransactions;
 std::string tablesPath;
@@ -371,4 +371,7 @@ void TransactionManager::addTupleToTasks(int32_t tableId, std::vector<allVars> d
 
 void setTablesPath(std::string path){
     tablesPath = path;
+}
+void setFreeSpaceSize(int32_t size){
+    freeSpaceSize = size;
 }

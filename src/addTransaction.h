@@ -17,6 +17,7 @@
 #include "../external/bufforing-stm/src/log.h"
 #include <algorithm>
 
+extern int32_t freeSpaceSize;
 extern std::vector<int32_t> activeTransactions;
 extern std::string tablesPath;
 //right no
@@ -56,4 +57,5 @@ public:
 
 
 void setTablesPath(std::string path);
+void setFreeSpaceSize(int32_t size);
 #endif
