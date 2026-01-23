@@ -16,10 +16,19 @@
 #include "../external/roleModel/src/roleThreadManager.h"
 #include "../external/bufforing-stm/src/log.h"
 #include <algorithm>
+//database rules
+enum isolationLevel {
+    READ_COMMITTED = 1,
+    REPEATABLE_READ = 2,
+    SERIALIZABLE = 3
+};
+
 
 extern int32_t freeSpaceSize;
 extern std::vector<int32_t> activeTransactions;
 extern std::string tablesPath;
+extern isolationLevel currentIsolationLevel;
+
 //right no
 class TransactionManager {
 private:
@@ -58,4 +67,5 @@ public:
 
 void setTablesPath(std::string path);
 void setFreeSpaceSize(int32_t size);
+void setIsolationLevel(isolationLevel level);
 #endif

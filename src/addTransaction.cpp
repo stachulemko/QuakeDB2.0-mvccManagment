@@ -7,6 +7,7 @@ std::mutex TransactionManager::transactionMutex;
 std::vector<int32_t> activeTransactions;
 std::string tablesPath;
 pthread_mutex_t cmdMutex = PTHREAD_MUTEX_INITIALIZER;
+isolationLevel currentIsolationLevel = READ_COMMITTED;
 
 // Parsowanie stringa do vectora int8_t np. "{1,2,3}"
 static std::vector<int8_t> parseIntVector(const std::string& str) {
