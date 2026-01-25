@@ -7,7 +7,7 @@
 
 int main(){
     //std::vector<allVars> rowData = { allVars(int32_t(123)), allVars(std::string("Sample Data")), allVars(double(45.67)) };
-    initSharedBuffers(1);
+    initSharedBuffers(3);
     setTablesPath("/home/stas/dev/QuakeDB2.0-mvccManagment/dataTest");
     ShareBuffer *buffer = new ShareBuffer();
     buffer->tableId = 1;
@@ -23,8 +23,8 @@ int main(){
     TransactionManager txManager;
     txManager.beginTransaction("adminQkDB","Quake17",1000);
     
-
-
+    
+    //addTableToTasks("adminQkDB","Quake17",{4,5,4},{1,2,3},{"col1","col2","col3"},32);
     /*
     TransactionManager txManager;
     txManager.addTableToTasks("adminQkDB","Quake17",{1,2,3},{1,2,3},{"col1","col2","col3"},32);

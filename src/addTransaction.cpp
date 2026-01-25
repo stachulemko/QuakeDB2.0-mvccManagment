@@ -376,3 +376,7 @@ void setTablesPath(std::string path){
 void setFreeSpaceSize(int32_t size){
     freeSpaceSize = size;
 }
+
+void setIsolationLevel(isolationLevel level){
+    currentIsolationLevel = level;
+}

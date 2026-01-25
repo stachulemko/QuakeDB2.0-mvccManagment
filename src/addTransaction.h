@@ -34,7 +34,7 @@ class TransactionManager {
 private:
     int32_t threadId=-1;
     bool commit = false;
-    int64_t currentTransactionId = -1;
+    //int64_t currentTransactionId = -1;
     static std::mutex transactionMutex;
     static std::atomic<int64_t> globalTransactionCounter;
     std::vector<std::function<void()>> tasks;
@@ -52,9 +52,14 @@ public:
         });
     }
     void setCommit(){
+        this->commit = true;
+        this->sessionPtr->setXactionId(getTransactionAndIncrement());
+        /*
         tasks.push_back([this]() {
             this->commit = true;
+            this->sessionPtr->setXactionId(getTransactionAndIncrement());
         });
+        */
     }
     void executeTasks();
     void waitToEndTransaction(){
